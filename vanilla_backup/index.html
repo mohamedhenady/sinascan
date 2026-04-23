@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ibn Sina Invoice Extractor</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+    <!-- Landing Page / Features Showcase -->
+    <div id="landingPage" class="landing-page">
+        <div class="landing-content">
+            <div class="hero-section">
+                <i class="fa-solid fa-file-invoice-dollar hero-icon"></i>
+                <h1 class="animate-text">Ibn Sina Invoice Extractor</h1>
+                <p class="hero-subtitle">استخرج بيانات فواتيرك بدقة متناهية وحلل تكاليفك في ثوانٍ معدودة</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-large" id="btnStartApp">ابدأ الآن مجاناً <i class="fa-solid fa-arrow-left"></i></button>
+                    <button class="btn btn-secondary btn-large" id="btnScrollFeatures">اعرف المزيد</button>
+                </div>
+            </div>
+
+            <div id="features" class="features-grid">
+                <div class="feature-card">
+                    <i class="fa-solid fa-brain"></i>
+                    <h3>ذكاء اصطناعي (Gemini)</h3>
+                    <p>أحدث نماذج Google لقراءة الجداول المعقدة بدقة مذهلة.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-calculator"></i>
+                    <h3>توزيع التكاليف</h3>
+                    <p>توزيع تلقائي لهوامش الربح والضرائب على كل صنف لمعرفة التكلفة الحقيقية.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <h3>تصدير XLSX</h3>
+                    <p>حول فاتورتك الورقية إلى ملف Excel منظم بضغطة زر واحدة.</p>
+                </div>
+                <div class="feature-card">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h3>خصوصية تامة</h3>
+                    <p>بياناتك وصورك تُعالج بأمان ولا تُحفظ إلا على جهازك الخاص.</p>
+                </div>
+            </div>
+
+            <div class="pricing-section">
+                <h2>خطة الاشتراك</h2>
+                <div class="pricing-card premium">
+                    <div class="pricing-header">
+                        <span class="plan-name">Premium Plan</span>
+                        <div class="price">50 ج.م <span class="duration">/ كل شهرين</span></div>
+                    </div>
+                    <ul class="pricing-features">
+                        <li><i class="fa-solid fa-check"></i> 20 تحليل مجاني كفترة تجريبية</li>
+                        <li><i class="fa-solid fa-check"></i> تحليلات غير محدودة بعد التفعيل</li>
+                        <li><i class="fa-solid fa-check"></i> دعم فني مباشر عبر واتساب</li>
+                        <li><i class="fa-solid fa-check"></i> توزيع متقدم لهوامش الربح</li>
+                    </ul>
+                    <button class="btn btn-primary btn-full" id="btnPricingUpgrade">اشترك الآن</button>
+                    <p class="dev-credit">بواسطة المطور: <strong>Mohamed Henedy</strong></p>
+                </div>
+                <div class="trial-info">
+                    <p><i class="fa-solid fa-gift"></i> تجربة مجانية: 20 عملية استخراج لكل جهاز</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="background-aurora">
+        <div class="aurora-light light-1"></div>
+        <div class="aurora-light light-2"></div>
+        <div class="aurora-light light-3"></div>
+    </div>
+
+    <header class="glass-header">
+        <div class="logo">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <h1>مستخرج فواتير ابن سينا</h1>
+        </div>
+        <div class="header-status">
+            <div id="trialBadge" class="trial-badge">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>التجربة: <b id="usageCount">0</b> / 20</span>
+            </div>
+            <div id="licenseBadge" class="license-badge hidden">
+                <i class="fa-solid fa-crown"></i>
+                <span>نسخة مدفوعة</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button id="btnSettings" class="btn-icon" title="الإعدادات"><i class="fa-solid fa-gear"></i></button>
+            <button id="btnHistory" class="btn-icon" title="السجل"><i class="fa-solid fa-clock-rotate-left"></i></button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Upgrade/Monetization Modal -->
+        <div id="upgradeModal" class="modal hidden">
+            <div class="modal-content glass-card upgrade-card">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-crown"></i> تفعيل النسخة الكاملة</h2>
+                    <button class="close-btn" id="btnCloseUpgrade"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="payment-methods">
+                        <div class="method-box">
+                            <i class="fa-solid fa-mobile-screen-button"></i>
+                            <p>محفظة إلكترونية (فودافون كاش)</p>
+                            <strong>201025272689</strong>
+                        </div>
+                        <div class="method-box">
+                            <i class="fa-solid fa-building-columns"></i>
+                            <p>InstaPay</p>
+                            <strong>201025272689</strong>
+                        </div>
+                    </div>
+                    <div class="payment-instruction">
+                        <p>بعد التحويل (50 ج.م)، قم برفع صورة التحويل واضغط إرسال للحصول على كود التفعيل.</p>
+                    </div>
+                    
+                    <div class="upgrade-actions">
+                        <div class="input-group">
+                            <label><i class="fa-solid fa-image"></i> إثبات الدفع (لقطة شاشة)</label>
+                            <input type="file" id="paymentProof" accept="image/*">
+                        </div>
+                        <button id="btnSendProof" class="btn btn-whatsapp">
+                            <i class="fa-brands fa-whatsapp"></i> إرسال الإثبات للمطور
+                        </button>
+                        <div class="divider"><span>أو أدخل الكود إذا كان لديك</span></div>
+                        <div class="input-group">
+                            <input type="text" id="licenseKeyInput" placeholder="أدخل كود التفعيل هنا (IBNS-XXXX-...)">
+                        </div>
+                        <button id="btnActivate" class="btn btn-primary btn-full">تفعيل النسخة</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Modal (API Key) -->
+        <div id="settingsModal" class="modal hidden">
+            <div class="modal-content glass-card">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-microchip"></i> إعدادات Gemini API</h2>
+                    <button class="close-btn" id="btnCloseSettings"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p class="subtitle">قم بإدخال مفتاح الـ API الخاص بـ Gemini من Google AI Studio لإتاحة خاصية الاستخراج الذكي.</p>
+                    <div class="input-group">
+                        <label for="apiKey">API Key (يُحفظ محلياً فقط)</label>
+                        <input type="password" id="apiKey" placeholder="AIzaSy...">
+                    </div>
+                    <div id="apiStatus" class="status-badge status-warning">غير مفعل</div>
+                </div>
+                <div class="modal-footer">
+                    <button id="btnSaveApi" class="btn btn-primary">حفظ وتحقق</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Modal -->
+        <div id="historyModal" class="modal hidden">
+            <div class="modal-content glass-card history-modal-content">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-clock-rotate-left"></i> السجل (المحفوظات المحلية)</h2>
+                    <button class="close-btn" id="btnCloseHistory"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body" id="historyList">
+                    <!-- History items will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <section class="upload-section glass-card" id="uploadSection">
+            <div class="drop-zone" id="dropZone">
+                <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                <h3>اسحب وأفلت صورة الفاتورة هنا</h3>
+                <p>أو اضغط لاختيار ملف من جهازك</p>
+                <input type="file" id="fileInput" accept="image/*" hidden>
+            </div>
+            <div class="preview-area hidden" id="previewArea">
+                <img id="imagePreview" src="" alt="Invoice Preview">
+                <div class="preview-actions">
+                    <button id="btnExtract" class="btn btn-primary btn-glow">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> استخراج البيانات
+                    </button>
+                    <button id="btnReset" class="btn btn-secondary">إلغاء</button>
+                </div>
+            </div>
+            <!-- Loading Indicator -->
+            <div id="loadingOverlay" class="loading-overlay hidden">
+                <div class="spinner"></div>
+                <p>جاري استخراج البيانات وتحليلها...</p>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section hidden" id="resultsSection">
+            <div class="results-header">
+                <h2>البيانات المستخرجة</h2>
+                <div class="export-actions">
+                    <button id="btnExportExcel" class="btn btn-success"><i class="fa-solid fa-file-excel"></i> تصدير XLSX</button>
+                    <button id="btnExportImage" class="btn btn-info"><i class="fa-solid fa-image"></i> حفظ كصورة</button>
+                    <button id="btnSaveHistory" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> حفظ في السجل</button>
+                </div>
+            </div>
+
+            <!-- Global Verification Data -->
+            <div class="glass-card verification-card">
+                <div class="input-group row-align">
+                    <label>إجمالي الفاتورة المطبوع (للتحقق):</label>
+                    <input type="number" id="expectedTotal" placeholder="1276.50" step="0.01">
+                </div>
+                <div class="input-group row-align">
+                    <label>هامش الموزع (ج.م):</label>
+                    <input type="number" id="distributorMarginInput" placeholder="0" step="0.01" value="0">
+                </div>
+                <div class="verification-stats">
+                    <div class="stat">
+                        <span class="stat-label">المجموع المحسوب:</span>
+                        <span class="stat-value" id="calculatedTotal">0.00 ج.م</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">حالة المطابقة:</span>
+                        <span class="stat-value-badge" id="verificationStatus">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-container glass-card" id="exportTarget">
+                <div class="export-header hidden" id="exportHeader">
+                    <h2>Ibn Sina Invoice Details</h2>
+                </div>
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الصنف</th>
+                            <th>الكمية الإجمالية</th>
+                            <th>سعر الصيدلي</th>
+                            <th>خصم المورد %</th>
+                            <th>خصم إضافي %</th>
+                            <th>ضريبة %</th>
+                            <th>التكلفة الفعلية للوحدة</th>
+                            <th>إجمالي الصنف</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Rows injected via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state hidden" id="noDataState">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p>لم يتم التعرف على بنية الجدول في الفاتورة. تأكد من وضوح الصورة وتصوير الفاتورة بالكامل.</p>
+                <div class="raw-data-container">
+                    <p>النص الخام المستخرج:</p>
+                    <pre id="rawTextOutput" dir="ltr"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Developer Contact -->
+    <a href="https://wa.me/201025272689" target="_blank" class="developer-contact-btn" title="تواصل مع المطور (Mohamed Henedy)">
+        <div class="btn-animation"></div>
+        <i class="fa-brands fa-whatsapp"></i>
+        <span class="tooltip">تواصل مع المطور 💬</span>
+    </a>
+
+    <script src="app.js?v=9"></script>
+</body>
+</html>
